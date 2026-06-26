@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Hub — Workplace Tech</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Poppins', sans-serif; background: #f3f4f6; color: #1c2034; min-height: 100vh; padding: 32px 16px; }
+.container { max-width: 900px; margin: 0 auto; }
+.hub { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.hub-header { background: #1c2034; padding: 24px 28px; display: flex; align-items: center; gap: 16px; }
+.hub-header img { height: 36px; }
+.hub-header-text h1 { color: #fff; font-size: 18px; font-weight: 500; }
+.hub-header-text p { color: rgba(255,255,255,0.6); font-size: 13px; margin-top: 3px; }
+.hub-search { padding: 18px 28px 14px; border-bottom: 1px solid #f0f0f0; }
+.search-wrap { position: relative; }
+.search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 17px; color: #9ca3af; pointer-events: none; }
+.search-wrap input { width: 100%; padding: 10px 16px 10px 38px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 14px; font-family: 'Poppins', sans-serif; color: #1c2034; background: #f9fafb; transition: border-color 0.15s; }
+.search-wrap input:focus { outline: none; border-color: #e6007e; background: #fff; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; padding: 20px 28px; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.card:hover { border-color: #e6007e; box-shadow: 0 2px 8px rgba(230,0,126,0.08); }
+.card.active { border-color: #e6007e; border-width: 2px; }
+.card-icon { width: 36px; height: 36px; border-radius: 8px; background: #fbeaf0; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.card-icon i { font-size: 18px; color: #e6007e; }
+.card-title { font-size: 13px; font-weight: 500; line-height: 1.4; margin-bottom: 10px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; border-radius: 6px; font-weight: 500; }
+.badge-ready { background: #ecfdf5; color: #166534; }
+.badge-soon { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; }
+.empty-msg { padding: 20px 28px; font-size: 14px; color: #6b7280; text-align: center; }
+.guide-wrap { margin: 0 28px 24px; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+.guide-head { background: #1c2034; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+.guide-head h2 { color: #fff; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.guide-close { background: none; border: none; color: rgba(255,255,255,0.7); cursor: pointer; font-size: 22px; line-height: 1; padding: 0; font-family: inherit; }
+.guide-close:hover { color: #fff; }
+.guide-body { padding: 20px; background: #f9fafb; }
+.step { display: flex; gap: 14px; margin-bottom: 18px; }
+.step:last-child { margin-bottom: 0; }
+.step-n { width: 24px; height: 24px; border-radius: 50%; background: #e6007e; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.step-body h3 { font-size: 13px; font-weight: 500; margin: 0 0 5px; }
+.step-body p { font-size: 12px; color: #6b7280; line-height: 1.75; }
+footer { text-align: center; padding: 24px; font-size: 12px; color: #9ca3af; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hub">
+    <div class="hub-header">
+      <img src="https://workplace-tech.com/media/logo/default/Workplace_Tech_Logo_2.png" alt="Workplace Tech" onerror="this.style.display='none'">
+      <div class="hub-header-text">
+        <h1>Training Hub</h1>
+        <p>Guides &amp; resources for your team</p>
+      </div>
+    </div>
+
+    <div class="hub-search">
+      <div class="search-wrap">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="srch" placeholder="Search guides..." oninput="filterCards(this.value)" aria-label="Search guides">
+      </div>
+    </div>
+
+    <div class="cards-grid" id="grid"></div>
+    <div id="empty-msg" class="empty-msg" style="display:none">No guides match your search.</div>
+    <div id="panel"></div>
+  </div>
+  <footer>Workplace Tech &mdash; Internal Training Hub</footer>
+</div>
+
+<script>
+const G = [
+  {
+    id:'email', icon:'ti-mail', ready:true,
+    short:'Add sales &amp; enquiries emails',
+    full:'Add sales and enquiries emails in Magento',
+    steps:[
+      {t:'Log in to Magento Admin',b:'In the left-hand menu, go to Stores &rarr; Configuration.'},
+      {t:'Set Store Email Addresses',b:'Open General &rarr; Store Email Addresses and update:<br>&bull; General Contact &rarr; enquiries@workplace-tech.com<br>&bull; Sales Representative &rarr; sales@workplace-tech.com<br>&bull; Customer Support &rarr; enquiries@workplace-tech.com<br>Click Save Config.'},
+      {t:'Check Sales Email Settings',b:'Go to Sales &rarr; Sales Emails. Confirm that invoices and shipping emails use the Sales Representative identity so they route via sales@workplace-tech.com.'},
+      {t:'Update Contact Form Recipient',b:'Open Contacts &rarr; Email Options. Set the recipient email to enquiries@workplace-tech.com. Click Save Config.'},
+      {t:'Flush Cache',b:'Go to System &rarr; Cache Management &rarr; Flush Magento Cache so the new settings take effect.'},
+      {t:'Test the setup',b:'&bull; Place a test order &mdash; confirm order emails arrive at sales@workplace-tech.com.<br>&bull; Submit a contact form &mdash; confirm it arrives at enquiries@workplace-tech.com.'}
+    ]
+  },
+  {
+    id:'attr', icon:'ti-adjustments', ready:true,
+    short:'Add/update product attribute values',
+    full:'How to add/update product attribute values for filter options in Magento',
+    steps:[
+      {t:'Navigate to the attribute editor',b:'Log in to the Magento Admin Panel. Go to Stores &rarr; Attributes &rarr; Product. Search for the attribute you want to edit (e.g. "Condition") using the filter at the top of the grid.'},
+      {t:'Edit the dropdown options',b:'Click on the attribute to open it, then click the Manage Options tab. You will see all current dropdown values listed. Edit the text in the Admin and Default Store View columns as needed. You can also add new rows here for new filter options.'},
+      {t:'Save and flush cache',b:'Click Save Attribute in the top right. Then go to System &rarr; Cache Management &rarr; Flush Magento Cache so changes appear on the frontend.<br><br><strong>Note:</strong> changing a label does not affect product assignments &mdash; all products already using the old label will automatically show the updated one. New values will need to be assigned to products via the product editor.'}
+    ]
+  },
+  {
+    id:'cat', icon:'ti-folders', ready:true,
+    short:'Manage categories in Magento',
+    full:'How to manage categories in Magento',
+    steps:[
+      {t:'Navigate to categories',b:'Go to Catalog &rarr; Categories to manage top-level categories and subcategories.'},
+      {t:'Create or edit a category',b:'Click Add Subcategory (or select an existing category). Give it a clear, descriptive name. Set Enable Category to Yes, create an SEO-friendly URL that matches the name, and ensure it is included in the menu.'},
+      {t:'Best practice for structure',b:'&bull; Keep the structure simple: 2&ndash;3 levels max.<br>&bull; Only create a subcategory if it adds genuine value for the customer.<br>&bull; Avoid duplicating the parent name as a subcategory (e.g. under Refurbished, create "Refurbished printers" not just "Refurbished").<br>&bull; If a category would only hold one product, keep that product in the parent instead.'},
+      {t:'Assign products to a category',b:'Open the category in Catalog &rarr; Categories. Go to the Products section, search by SKU, and tick the products to assign them.'},
+      {t:'Save',b:'Click Save in the top-right corner. Check the frontend to confirm the category appears and products are displayed correctly.'}
+    ]
+  },
+  {
+    id:'ship', icon:'ti-truck', ready:true,
+    short:'Shipping requirements',
+    full:'Workplace Tech Shipping Requirements',
+    steps:[
+      {t:'Delivery model overview',b:'Free delivery is factored into product pricing. Shipping rates are weight-based: consumables are set to weight 0; larger items (printers / MFDs) are set to weight 1.'},
+      {t:'Delivery by item type',b:'&bull; <strong>Large items</strong> (printers / MFDs) &mdash; delivered by Apogee or a third-party van. No real-time tracking. Customers receive a delivery date and a same-day ETA.<br>&bull; <strong>Small items</strong> (consumables) &mdash; dispatched with tracking numbers and full tracking available.'},
+      {t:'Delivery by postcode zone',b:'&bull; Standard: usually within 48 hours.<br>&bull; Extended zone 1: allow up to 2 extra working days.<br>&bull; Extended zone 2: allow up to 3 extra working days.<br>&bull; Remote areas / Highlands &amp; Islands: price on application (POA).'},
+      {t:'Magento configuration',b:'Shipping rates have been loaded onto staging and production using the MatrixRate table rate module. Postcode-based overrides handle Highlands &amp; Islands pricing. A free delivery threshold (suggested at &pound;100 minimum order value) should be confirmed with the team before going live.'}
+    ]
+  },
+  {id:'disc', icon:'ti-discount', ready:false, short:'Set up customer discount codes', full:'How to set up customer discount code'},
+  {id:'cms', icon:'ti-file-text', ready:false, short:'Manage CMS pages', full:'How to manage CMS pages'},
+  {id:'order', icon:'ti-phone-call', ready:false, short:'Place a manual / telephone order', full:'How to place a manual order / telephone order in Magento'},
+  {id:'footer', icon:'ti-link', ready:false, short:'Update footer links', full:'How to update footer links'}
+];
+
+let active = null;
+
+function renderCards(list) {
+  const grid = document.getElementById('grid');
+  const em = document.getElementById('empty-msg');
+  if (!list.length) { grid.innerHTML = ''; em.style.display = 'block'; return; }
+  em.style.display = 'none';
+  grid.innerHTML = list.map(g => `
+    <div class="card${active === g.id ? ' active' : ''}" onclick="toggle('${g.id}')" role="button" tabindex="0" aria-label="${g.full}">
+      <div class="card-icon"><i class="ti ${g.icon}" aria-hidden="true"></i></div>
+      <div class="card-title">${g.short}</div>
+      <span class="badge ${g.ready ? 'badge-ready' : 'badge-soon'}">
+        <i class="ti ${g.ready ? 'ti-check' : 'ti-clock'}" style="font-size:11px" aria-hidden="true"></i>
+        ${g.ready ? 'Guide available' : 'Coming soon'}
+      </span>
+    </div>`).join('');
+}
+
+function toggle(id) {
+  const g = G.find(x => x.id === id);
+  const panel = document.getElementById('panel');
+  if (!g.ready || active === id) {
+    active = null; panel.innerHTML = ''; renderCards(current()); return;
+  }
+  active = id;
+  panel.innerHTML = `<div class="guide-wrap">
+    <div class="guide-head">
+      <h2>${g.full}</h2>
+      <button class="guide-close" onclick="toggle('${id}')" aria-label="Close guide">&times;</button>
+    </div>
+    <div class="guide-body">
+      ${g.steps.map((s, i) => `
+        <div class="step">
+          <div class="step-n">${i + 1}</div>
+          <div class="step-body"><h3>${s.t}</h3><p>${s.b}</p></div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+  renderCards(current());
+  document.getElementById('panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+let query = '';
+function current() { return query ? G.filter(g => g.short.toLowerCase().includes(query) || g.full.toLowerCase().includes(query)) : G; }
+function filterCards(q) { query = q.toLowerCase(); active = null; document.getElementById('panel').innerHTML = ''; renderCards(current()); }
+
+renderCards(G);
+</script>
+</body>
+</html>
